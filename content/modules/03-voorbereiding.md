@@ -185,11 +185,11 @@ subhoofdstukken:
         stijl: info
         open: false
   - subtitel: Stap 3 — Dien je ticket in
-    kernzin: Het ticket is een korte pitch, geen protocol — dien 'm in via elanresearch.nl.
+    kernzin: Het ticket is een korte  korte samenvatting, geen protocol — dien 'm in via elanresearch.nl.
     blokken:
       - type: tekst
         inhoud: >-
-          Het ticket dien je in via elanresearch.nl. Het is geen protocol maar een pitch: het
+          Het ticket dien je in via elanresearch.nl. Het is geen protocol maar een korte samenvatting: het
           kernteam moet eruit kunnen opmaken wat je wilt onderzoeken, met welke data, en of dat
           haalbaar is.
 
