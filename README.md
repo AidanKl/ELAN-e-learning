@@ -1,138 +1,171 @@
-# ELAN E-learning voor onderzoekers
+# ELAN E-learning for researchers
 
-Lineaire e-learning voor startende onderzoekers. Leidt stap voor stap
-door acht fasen van werken met ELAN-data. Gebouwd met
-[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/).
-Beheeromgeving ingebouwd, achter wachtwoordscherm.
+A step-by-step online course for researchers who want to work with **ELAN** data
+(Extramuraal LUMC Academisch Netwerk — routine care data from the Leiden / The Hague region).
+The course follows a research project from first idea to publication, in eight phases.
 
-> Deze README is voor beheerders. Verschijnt niet op de website.
+**Live site:** https://aidankl.github.io/ELAN-e-learning/
+**Language of the course:** Dutch
 
-Live: https://aidankl.github.io/ELAN-e-learning/
-Repo: https://github.com/AidanKl/ELAN-e-learning
+> This README is for maintainers and editors. It does not appear on the website.
 
 ---
 
-## 1. Opbouw van de repository
+## What it is
+
+- **Linear course in 8 phases.** Each phase explains what to do, what you need, and what to watch out for.
+- **Three layers per phase.** A short core summary that is always visible, practical steps per subsection, and collapsible background for those who want depth.
+- **Checklist gate.** Each phase ends with a checklist. The *Next phase* button unlocks once every item is ticked. Progress is stored in the visitor's own browser only.
+- **Two audiences.** Researchers go through all eight phases. Policy staff usually only need phases 1 and 2; those phases are written to stand on their own.
+
+| Phase | Topic | In short |
+|---|---|---|
+| 1 | Orientation & idea | What ELAN makes possible; shaping a research idea |
+| 2 | Development | From research question to data request |
+| 3 | Preparation | Approvals and access |
+| 4 | Start | Data access and data delivery |
+| 5 | Execution | Data exploration and preprocessing |
+| 6 | Analysis | Statistical analysis on ELAN and/or CBS data |
+| 7 | Completion | Archiving, ownership, formally closing data use |
+| 8 | Dissemination | Reporting results and citing ELAN / CBS |
+
+Reference pages (FAQ, contacts, checklists, scripts) sit alongside the phases.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["content/<br/>editable YAML"] --> B["scripts/build_content.py"]
+    B --> C["docs/<br/>generated pages"]
+    C --> D["GitHub Actions<br/>mkdocs build"]
+    D --> E["GitHub Pages<br/>live site"]
+    F["/admin/ editor"] -- "saves via GitHub token" --> A
+```
+
+- All content lives in **`content/`**, one YAML file per phase.
+- On every push to `main`, GitHub Actions converts `content/` into `docs/` and publishes the site (1–2 minutes).
+- **Never edit `docs/` by hand.** It is overwritten on every build.
+
+Built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/), hosted on GitHub Pages, in LUMC blue (`#003070`).
+
 ```
 content/
-modules/ 8 fasen + welkomstpagina, elk 1 bestand
-naslag/ FAQ, contactpersonen, checklists, scripts
+  modules/            8 phases + welcome page, one file each
+  naslag/             FAQ, contacts, checklists, scripts
 scripts/
-build_content.py zet content/ om naar docs/ (draait automatisch bij push)
-docs/ GEGENEREERD — nooit handmatig bewerken
-admin/ beheeromgeving (wachtwoord + editor)
-javascripts/
-checklist.js logica checklist-poort
-checklist-data.js afvinkpunten per fase
-mkdocs.yml site-config + menu (nav)
+  build_content.py    converts content/ into docs/
+docs/                 GENERATED — do not edit
+  admin/              editor (password screen + editor)
+  javascripts/        checklist gate, phase progress
+mkdocs.yml            site configuration and menu
 .github/workflows/
-deploy.yml bouwt + publiceert bij push naar main
+  deploy.yml          build + publish on push to main
 ```
 
-Regel: **content/ bewerken, nooit docs/**. docs/ wordt bij elke build
-overschreven.
+---
 
-## 2. Inhoud bijwerken — twee manieren
+## Editing content
 
-**A. Via beheeromgeving (aanbevolen)**
-`https://aidankl.github.io/ELAN-e-learning/admin/`
-→ wachtwoord → module kiezen → bewerken → *Opslaan & publiceren*.
-Site herbouwt zichzelf in 1–2 minuten.
+**Option A — Editor (recommended):** go to `/admin/` on the live site, enter the password, choose a phase, edit, click *Opslaan & publiceren*. Password: ask the maintainer.
 
-Wachtwoord: `ELAN`
-Wijzigen: hash in `docs/admin/index.html` vervangen (SHA-256, zie
-commentaar in bestand).
+**Option B — GitHub web:** open a file in `content/`, click the pencil icon, edit, *Commit changes*.
 
-**Opslaan werkt pas na beheersleutel (eenmalig per beheerder):**
-1. GitHub → Settings → Developer settings → Personal access tokens →
-   Fine-grained tokens → Generate new token.
-2. Repository access: alleen deze repo.
+Either way, the site rebuilds itself within a few minutes.
+
+Open gaps in the content are marked `NOG-AAN-TE-VULLEN`. Search `content/` for that term to find them.
+
+<details>
+<summary><strong>Editor: one-time GitHub token setup</strong></summary>
+
+Saving from the editor requires a personal GitHub token (once per maintainer):
+
+1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. Repository access: only this repository.
 3. Permissions → Contents: **Read and write**.
-4. Sleutel genereren, plakken in editor bij eerste keer opslaan.
+4. Paste the token in the editor the first time you save.
 
-Sleutel blijft lokaal in de browser (knop "Beheersleutel…" rechtsboven
-om te wijzigen/verwijderen). Zonder sleutel: alles zichtbaar, niets
-opslaan.
+The token stays in your own browser (button *Beheersleutel…* top right to change or remove it). Without a token you can view everything but save nothing.
 
-> Wachtwoord = drempel, geen beveiliging. Echte schrijfbeveiliging zit
-> bij de beheersleutel (GitHub-rechten).
+The password screen is a threshold, not security. Real write protection comes from the token (GitHub permissions).
 
-**B. Rechtstreeks op GitHub (alternatief)**
-Bestand in `content/` openen → potlood-icoon → wijzigen → Commit changes.
-Zelfde resultaat, geen editor nodig.
+To change the password: replace the SHA-256 hash in `docs/admin/index.html` (instructions in the file's comments).
 
-## 3. Subhoofdstuk-velden (laag 2)
+</details>
 
-Elk subhoofdstuk toont titel + kernzin altijd. De rest (blokken) zit
-achter een klik ("Uitwerking tonen"). Zo blijft de pagina scanbaar,
-ook voor beleidslezers die alleen fase 1–2 doorlopen.
+<details>
+<summary><strong>Editing with GitHub Desktop (larger changes)</strong></summary>
 
-Velden per subhoofdstuk:
-- `subtitel` — verplicht, titel van het subhoofdstuk.
-- `kernzin` — één zin, altijd zichtbaar, ook zonder doorklikken.
-  **Niet leeg laten** — zonder kernzin ziet de lezer alleen een kop
-  en een knop, geen inhoud.
-- `uitklap_label` — tekst op de knop. Leeg = "Uitwerking tonen".
-  Concreter werkt beter, bv. "De 7 stappen bekijken".
-- `open` — `true` = subhoofdstuk staat meteen opengeklapt. Gebruik
-  spaarzaam, ondermijnt anders het doel (bewust laten klikken).
+1. GitHub Desktop → **File → Clone repository** → `AidanKl/ELAN-e-learning`.
+2. Edit files in `content/` with any editor.
+3. Back in GitHub Desktop: write a commit message → **Commit to main** → **Push origin**.
 
-De welkompagina (`00`) klapt nooit in — daar blijft alles direct
-zichtbaar.
+Optional local preview (requires Python). Open a terminal via **Repository → Open in Command Prompt/Terminal**:
 
-## 4. Lokaal werken met GitHub Desktop (aanbevolen bij grotere wijzigingen)
-
-1. GitHub Desktop openen → **File → Clone repository**.
-2. Repo kiezen: `AidanKl/ELAN-e-learning` → lokale map kiezen → Clone.
-3. Bestanden in `content/` bewerken met eigen editor (bv. VS Code,
-   Notepad).
-4. Terug in GitHub Desktop: wijzigingen verschijnen automatisch links.
-5. Onderaan: commit-bericht typen → **Commit to main**.
-6. **Push origin** rechtsboven.
-7. GitHub Action bouwt en publiceert automatisch (1–2 min).
-
-Preview vooraf lokaal bekijken (optioneel, vereist Python):
-open map in terminal via GitHub Desktop (**Repository → Open in
-Command Prompt/Terminal**), dan:
 ```
 pip install mkdocs-material pyyaml
 python scripts/build_content.py
 mkdocs serve
 ```
-Browser naar `http://127.0.0.1:8000`.
 
-## 5. Fase-voortgang (stepper bovenaan elke module)
+Then open `http://127.0.0.1:8000`.
 
-Bolletje per fase, gevuld op basis van de checklist-poort van die fase:
-- leeg = nog niets afgevinkt
-- half gekleurd = deels afgevinkt ("bezig")
-- vinkje = alles afgevinkt ("af")
-- donkerblauw + ring = huidige fase
+</details>
 
-Bron van de status: dezelfde `localStorage`-data als de checklist-poort
-(`elan-checklist-XX`). Geen aparte opslag, geen extra werk bij het
-schrijven van content. Logica staat in
-`docs/javascripts/fase-voortgang.js`, stijl in `docs/stylesheets/extra.css`.
+<details>
+<summary><strong>Content file structure</strong></summary>
 
-Onder de balk verschijnt automatisch een tellertekst, bv.
-"3 van 8 fasen afgerond".
+Each phase file has these fields: `volgorde`, `menutitel`, `titel`, `toon_balk`, `intro`, `benodigdheden`, `subhoofdstukken`, `naslag`.
 
-## 6. Checklist-poort
+Block types: `tekst`, `tip`, `letop`, `valkuil`, `todo`, `code`, `inklap`, `tabel`, `diagram`.
+Adding a new block type requires changes in two places: `scripts/build_content.py` and `docs/admin/app.js`.
 
-Onderaan elke fase: checklist. Knop "Volgende fase" pas actief als alles
-afgevinkt is. Voortgang opgeslagen in browser gebruiker (geen centrale
-registratie). Voedt ook de fase-stepper (zie punt 5).
+**Subsection fields:**
 
-Afvinkpunten aanpassen: `docs/javascripts/checklist-data.js`.
-Module weglaten uit dat bestand = geen poort tonen.
+- `subtitel` — required, subsection title.
+- `kernzin` — one sentence, always visible. **Do not leave empty**, otherwise the reader sees only a heading and a button.
+- `uitklap_label` — button text. Empty = "Uitwerking tonen". Concrete works better, e.g. "De 7 stappen bekijken".
+- `open` — `true` = subsection starts expanded. Use sparingly.
 
-## 7. Diagram-voorbeelden (bloktype `diagram`)
+The welcome page (`00`) never collapses.
 
-SVG plakken bij bloktype `diagram`. Klassen kleuren automatisch mee met
-lichte/donkere modus (zie `.edia`-regels in `extra.css`). Drie
-kant-en-klare sjablonen, kopiëren en aanpassen:
+</details>
 
-**Procespijl (stappen na elkaar, één als accent):**
+<details>
+<summary><strong>Checklist gate and phase progress</strong></summary>
+
+**Checklist gate.** Checklist items per phase live in `docs/javascripts/checklist-data.js`. Remove a phase from that file to hide its gate. Progress is stored in the visitor's browser (`localStorage`, key `elan-checklist-XX`); there is no central registration.
+
+**Phase progress bar** (top of each phase), based on the same checklist data:
+
+- empty = nothing ticked
+- half filled = partly ticked
+- check mark = all ticked
+- dark blue + ring = current phase
+
+A counter below the bar shows e.g. "3 van 8 fasen afgerond". Logic: `docs/javascripts/fase-voortgang.js`. Style: `docs/stylesheets/extra.css`.
+
+</details>
+
+<details>
+<summary><strong>Adding a new phase</strong></summary>
+
+1. Create a new file in `content/modules/`, e.g. `09-nieuwe-fase.md` (copy an existing phase as a starting point).
+2. Give it a unique `volgorde` number (e.g. `"09"`). The menu updates automatically.
+3. Optional: add checklist items in `checklist-data.js` under the same key (`"09"`).
+
+</details>
+
+<details>
+<summary><strong>Diagram templates (block type <code>diagram</code>)</strong></summary>
+
+Paste SVG into a `diagram` block. The classes adapt to light and dark mode automatically (see the `.edia` rules in `extra.css`).
+
+Available classes: `ebox` (default), `ebox-accent` (dark blue, white text), `ebox-groen` / `ebox-geel` / `ebox-rood` (status), `ebox-neutraal` (grey), `et` (title text), `ets` (subtext), `earr` (arrow line), `epijlkop` (arrowhead, inside `<marker>`).
+
+**Process arrow (steps in sequence, one highlighted):**
+
 ```html
 <svg viewBox="0 0 640 84" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vier processtappen na elkaar">
   <defs>
@@ -160,7 +193,8 @@ kant-en-klare sjablonen, kopiëren en aanpassen:
 </svg>
 ```
 
-**Keuzeboom (ja/nee-pad, samenkomend):**
+**Decision tree (yes/no paths, merging):**
+
 ```html
 <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Keuzeboom met ja- en nee-pad">
   <defs>
@@ -195,7 +229,8 @@ kant-en-klare sjablonen, kopiëren en aanpassen:
 </svg>
 ```
 
-**Tijdlijn (vier mijlpalen):**
+**Timeline (four milestones):**
+
 ```html
 <svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tijdlijn met vier mijlpalen">
   <line class="earr" x1="20" y1="60" x2="620" y2="60"/>
@@ -214,27 +249,9 @@ kant-en-klare sjablonen, kopiëren en aanpassen:
 </svg>
 ```
 
-Beschikbare klassen: `ebox` (standaard), `ebox-accent` (donkerblauw,
-witte tekst), `ebox-groen`/`ebox-geel`/`ebox-rood` (status),
-`ebox-neutraal` (grijs), `et` (titel-tekst), `ets` (subtekst), `earr`
-(pijllijn), `epijlkop` (pijlpunt, in `<marker>`).
-
-## 8. Nieuwe module toevoegen
-
-1. Nieuw bestand in `content/modules/`, bijv. `09-nieuwe-fase.md`
-   (kopieer bestaande module als start).
-2. Uniek `volgorde`-nummer geven (bv. `"09"`). Menu regelt zich
-   automatisch.
-3. Optioneel: checklist-items toevoegen in `checklist-data.js` onder
-   zelfde sleutel (`"09"`).
-
-## 9. Nog openstaand
-
-Zoek in `content/` op `NOG-AAN-TE-VULLEN` voor onderdelen die nog
-ingevuld moeten worden.
+</details>
 
 ---
 
-Beheer: Aidan Kloots · a.a.m.kloots@lumc.nl
-
-Beheer: Aidan Kloots · a.a.m.kloots@lumc.nl
+Funded by ZonMw · LUMC
+Maintainer: Aidan Kloots · a.a.m.kloots@lumc.nl
